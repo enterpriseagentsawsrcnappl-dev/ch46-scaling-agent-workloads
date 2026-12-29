@@ -4,7 +4,7 @@ A retail support agent that scales from a normal day to a 10x seasonal peak. Sca
 depth and shed load, concurrent model calls are capped by an account quota, and requests that cannot be
 served are shed with a clear message (HTTP 503 and `Retry-After`) rather than failing silently.
 
-PRD: [PRD-CH46-SCALING-AGENT-WORKLOADS](../../PRDs/PRD-CH46-SCALING-AGENT-WORKLOADS.md)
+PRD: [PRD-CH46-SCALING-AGENT-WORKLOADS](../../../PRDs/PRD-CH46-SCALING-AGENT-WORKLOADS.md)
 
 ## Architecture
 
