@@ -1,7 +1,6 @@
 """HTTP API for the scaling project. Swagger UI at /docs, OpenAPI at /openapi.json.
 
 Callers identify themselves with the X-Principal header set by the gateway; roles decide access.
-PRD: PRD-CH46-SCALING-AGENT-WORKLOADS.
 """
 
 from __future__ import annotations
@@ -42,7 +41,7 @@ app = FastAPI(
     title="Scaling a Support Agent to Peak Load (ch46)",
     version="0.1.0",
     description="Scales a retail support agent to a 10x peak with queue-based autoscaling, concurrency quota "
-                "and load shedding with a clear message. PRD: PRD-CH46-SCALING-AGENT-WORKLOADS.",
+                "and load shedding with a clear message.",
     lifespan=lifespan,
 )
 

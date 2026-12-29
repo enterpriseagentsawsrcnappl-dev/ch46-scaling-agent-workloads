@@ -1,4 +1,4 @@
-"""PRD-CH46 acceptance criteria that run offline, on the deterministic synthetic load model."""
+"""Acceptance criteria that run offline, on the deterministic synthetic load model."""
 
 import threading
 

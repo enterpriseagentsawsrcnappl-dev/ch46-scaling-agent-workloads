@@ -4,8 +4,6 @@ A retail support agent that scales from a normal day to a 10x seasonal peak. Sca
 depth and shed load, concurrent model calls are capped by an account quota, and requests that cannot be
 served are shed with a clear message (HTTP 503 and `Retry-After`) rather than failing silently.
 
-PRD: [PRD-CH46-SCALING-AGENT-WORKLOADS](../../../PRDs/PRD-CH46-SCALING-AGENT-WORKLOADS.md)
-
 ## Architecture
 
 - `app/tools.py`: admission (bounded counter for concurrent model calls), the autoscaler decision
@@ -43,6 +41,64 @@ Swagger UI: `/docs`. OpenAPI: `/openapi.json`. Errors use `{"code", "message"}`.
 - `capacity.status(principal_id)`: per-minute capacity records (SRE, support manager, finance).
 - `scaling.evaluate(principal_id, current_instances, queue_depth, shed)`: SRE only, records nothing.
 - `load.simulate(principal_id, baseline_rps, multiplier)`: SRE only, returns the summary.
+
+## Architecture and flow diagrams
+
+Short forms are below. Full versions are in `docs/`.
+
+```mermaid
+flowchart LR
+    Client["HTTP client"] --> API["app/main.py routes"]
+    Host["MCP host"] --> MCP["app/mcp_server.py tools"]
+    API --> Agent["app/agent.py SupportAgent"]
+    Agent --> Adm["app/tools.py Admission quota"]
+    Agent --> Model["app/llm.py ChatModel"]
+    API --> Tools["app/tools.py scaling and simulator"]
+    MCP --> Tools
+    Tools --> Store["app/store.py Store"]
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant API as app/main.py
+    participant A as SupportAgent
+    C->>API: POST /v1/requests (X-Principal)
+    API->>A: handle(principal, question)
+    A-->>API: answered, shed (503 Retry-After) or failed (502)
+    API-->>C: response
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> CheckCaller
+    CheckCaller --> AcquireSlot: role may submit
+    CheckCaller --> Denied: not allowed
+    AcquireSlot --> Retrieve: slot taken
+    AcquireSlot --> Shed: quota full
+    Retrieve --> Answered
+    Retrieve --> Failed: model error
+    Answered --> [*]
+    Failed --> [*]
+    Shed --> [*]
+    Denied --> [*]
+```
+
+```mermaid
+sequenceDiagram
+    participant Host as MCP host
+    participant Srv as app/mcp_server.py
+    participant T as app/tools.py
+    Host->>Srv: scaling.evaluate or load.simulate (principal_id)
+    Srv->>T: authorize(principal, sre)
+    T-->>Srv: allowed or AccessDenied
+    Srv-->>Host: decision or tool error
+```
+
+- [Architecture](docs/architecture.md)
+- [Request flow](docs/request-flow.md)
+- [Agentic flow](docs/agentic-flow.md)
+- [MCP and agent invocations](docs/mcp-agent-invocations.md)
 
 ## Run with Docker Compose
 
